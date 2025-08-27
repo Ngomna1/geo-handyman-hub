@@ -19,12 +19,6 @@ const Header = ({ currentPage, onPageChange }: HeaderProps) => {
     { id: 'contact', label: 'Contact' },
   ];
 
-  const authButtons = [
-    { id: 'login', label: 'Connexion', variant: 'outline' as const, icon: LogIn },
-    { id: 'register-client', label: 'Inscription', variant: 'outline' as const, icon: UserPlus },
-    { id: 'register-provider', label: 'Devenir prestataire', variant: 'default' as const, icon: Briefcase },
-  ];
-
   return (
     <motion.header 
       className="bg-primary shadow-lg sticky top-0 z-50"
@@ -63,30 +57,22 @@ const Header = ({ currentPage, onPageChange }: HeaderProps) => {
             ))}
           </nav>
 
-          {/* Auth Buttons & Theme Toggle */}
+          {/* Connexion & Inscription */}
           <div className="hidden md:flex items-center space-x-3">
-            {authButtons.map((button) => {
-              const IconComponent = button.icon;
-              return (
-                <motion.div key={button.id} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Button
-                    variant={button.variant}
-                    size="sm"
-                    onClick={() => onPageChange(button.id)}
-                    className={`
-                      ${button.variant === 'default' 
-                        ? 'bg-orange hover:bg-orange-600 text-orange-foreground border-0 shadow-orange' 
-                        : 'border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary'
-                      }
-                      transition-all duration-300 font-semibold px-4 py-2 rounded-full flex items-center gap-2
-                    `}
-                  >
-                    <IconComponent className="h-4 w-4" />
-                    {button.label}
-                  </Button>
-                </motion.div>
-              );
-            })}
+            <button
+              onClick={() => onPageChange('login')}
+              className="flex items-center px-4 py-2 bg-black text-white rounded-full font-semibold transition-all duration-300 focus:outline-none"
+            >
+              <LogIn className="h-4 w-4 mr-2" />
+              Connexion
+            </button>
+            <button
+              onClick={() => onPageChange('register-client')}
+              className="flex items-center px-4 py-2 bg-black text-white rounded-full font-semibold transition-all duration-300 focus:outline-none"
+            >
+              <UserPlus className="h-4 w-4 mr-2" />
+              Inscription
+            </button>
             <ThemeToggle />
           </div>
 
@@ -124,30 +110,26 @@ const Header = ({ currentPage, onPageChange }: HeaderProps) => {
                 </button>
               ))}
               <div className="flex flex-col space-y-2 pt-4 border-t border-primary-600">
-                {authButtons.map((button) => {
-                  const IconComponent = button.icon;
-                  return (
-                    <Button
-                      key={button.id}
-                      variant={button.variant}
-                      size="sm"
-                      onClick={() => {
-                        onPageChange(button.id);
-                        setIsMenuOpen(false);
-                      }}
-                      className={`
-                        ${button.variant === 'default' 
-                          ? 'bg-orange hover:bg-orange-600 text-orange-foreground' 
-                          : 'border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary'
-                        }
-                        transition-all duration-300 font-semibold rounded-full flex items-center gap-2
-                      `}
-                    >
-                      <IconComponent className="h-4 w-4" />
-                      {button.label}
-                    </Button>
-                  );
-                })}
+                <button
+                  onClick={() => {
+                    onPageChange('login');
+                    setIsMenuOpen(false);
+                  }}
+                  className="flex items-center px-4 py-2 bg-black text-white rounded-full font-semibold transition-all duration-300 focus:outline-none"
+                >
+                  <LogIn className="h-4 w-4 mr-2" />
+                  Connexion
+                </button>
+                <button
+                  onClick={() => {
+                    onPageChange('register-client');
+                    setIsMenuOpen(false);
+                  }}
+                  className="flex items-center px-4 py-2 bg-black text-white rounded-full font-semibold transition-all duration-300 focus:outline-none"
+                >
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Inscription
+                </button>
                 <div className="flex justify-center pt-2">
                   <ThemeToggle />
                 </div>
