@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,8 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
     documents: [] as File[]
   });
 
+  const navigate = useNavigate();
+
   const cameroonCities = [
     'Douala', 'Yaoundé', 'Garoua', 'Bamenda', 'Bafoussam', 'Maroua', 
     'Ngaoundéré', 'Kribi', 'Ebolowa', 'Bertoua', 'Foumban', 'Kumbo', 
@@ -42,8 +45,8 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
 
   const availableServices = [
     'Électricité', 'Plomberie', 'Ménage à domicile', 'Jardinage & Entretien',
-    'Dépannage Informatique', 'Réparation chauffe-eau', 'Climatisation',
-    'Maçonnerie', 'Peinture', 'Menuiserie', 'Soudure', 'Mécanique auto'
+    'Dépannage Informatique', 'Réparation chauffe-eau', 
+    'Maçonnerie', 'Mécanique auto'
   ];
 
   const handleServiceToggle = (service: string) => {
@@ -66,41 +69,67 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (formData.password !== formData.confirmPassword) {
-      alert('Les mots de passe ne correspondent pas');
+      alert("Les mots de passe ne correspondent pas");
       return;
     }
     if (selectedServices.length === 0) {
-      alert('Veuillez sélectionner au moins un service');
+      alert("Veuillez sélectionner au moins un service");
       return;
     }
-    // Handle registration logic here
-    console.log('Provider registration:', { ...formData, services: selectedServices });
+    if (!formData.acceptTerms) {
+      alert("Vous devez accepter les conditions générales.");
+      return;
+    }
+
+    const data = new FormData();
+    data.append("name", `${formData.firstName} ${formData.lastName}`);
+    data.append("email", formData.email);
+    data.append("password", formData.password);
+    data.append("phone", formData.phone);
+    data.append("city_id", formData.city);
+    data.append("district_id", formData.district);
+    data.append("businessName", formData.businessName);
+    data.append("description", formData.description);
+    data.append("experience", formData.experience);
+    data.append("services", selectedServices.join(","));
+    formData.documents.forEach(file => data.append("documents[]", file));
+
+    try {
+      const response = await fetch("http://localhost/geo-handyman-backend/register.php", {
+        method: "POST",
+        body: data
+      });
+      const result = await response.json();
+      if (result.success) {
+        alert(result.message);
+        navigate("/provider/dashboard");
+      } else {
+        alert(result.message);
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Erreur lors de l'inscription.");
+    }
   };
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-2xl"
-      >
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-2xl">
         <Card className="shadow-large border-0">
           <CardHeader className="bg-orange text-orange-foreground rounded-t-lg text-center py-8">
             <CardTitle className="text-2xl font-bold flex items-center justify-center gap-2">
-              <Briefcase className="h-6 w-6" />
-              Inscription Prestataire
+              <Briefcase className="h-6 w-6" /> Inscription Prestataire
             </CardTitle>
-            <CardDescription className="text-orange-foreground/80">
-              Rejoignez notre réseau de professionnels
-            </CardDescription>
+            <CardDescription className="text-orange-foreground/80">Rejoignez notre réseau de professionnels</CardDescription>
           </CardHeader>
-
           <CardContent className="p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
+
+              {/* Nom de l'entreprise */}
               <div className="space-y-2">
                 <Label htmlFor="businessName">Nom de l'entreprise / Activité</Label>
                 <Input
@@ -111,6 +140,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 />
               </div>
 
+              {/* Nom et Prénom */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="lastName">Nom</Label>
@@ -132,6 +162,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 </div>
               </div>
 
+              {/* Téléphone et Email */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="phone">Téléphone</Label>
@@ -155,6 +186,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 </div>
               </div>
 
+              {/* Ville et Quartier */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="city">Ville</Label>
@@ -163,11 +195,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                       <SelectValue placeholder="Sélectionnez votre ville" />
                     </SelectTrigger>
                     <SelectContent>
-                      {cameroonCities.map((city) => (
-                        <SelectItem key={city} value={city}>
-                          {city}
-                        </SelectItem>
-                      ))}
+                      {cameroonCities.map(city => <SelectItem key={city} value={city}>{city}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -182,10 +210,11 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 </div>
               </div>
 
+              {/* Services proposés */}
               <div className="space-y-2">
                 <Label>Services proposés</Label>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  {availableServices.map((service) => (
+                  {availableServices.map(service => (
                     <div
                       key={service}
                       className={`p-3 border rounded-lg cursor-pointer transition-colors ${
@@ -201,7 +230,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 </div>
                 {selectedServices.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {selectedServices.map((service) => (
+                    {selectedServices.map(service => (
                       <Badge key={service} variant="secondary" className="bg-orange text-orange-foreground">
                         {service}
                         <Button
@@ -219,6 +248,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 )}
               </div>
 
+              {/* Description et expérience */}
               <div className="space-y-2">
                 <Label htmlFor="description">Description de votre activité</Label>
                 <Textarea
@@ -246,8 +276,9 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 </Select>
               </div>
 
+              {/* Upload documents */}
               <div className="space-y-2">
-                <Label htmlFor="documents">Documents justificatifs (diplômes, certifications)</Label>
+                <Label htmlFor="documents">Documents justificatifs</Label>
                 <div className="border-2 border-dashed border-border rounded-lg p-4">
                   <input
                     type="file"
@@ -286,6 +317,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 </div>
               </div>
 
+              {/* Password */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="password">Mot de passe</Label>
@@ -308,6 +340,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                     </Button>
                   </div>
                 </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
                   <div className="relative">
@@ -331,15 +364,7 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 </div>
               </div>
 
-              <div className="bg-orange/10 p-4 rounded-lg">
-                <p className="text-sm text-orange-600 dark:text-orange-400 font-medium mb-2">
-                  Frais d'adhésion : 15 000 FCFA
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Ce montant sera demandé après validation de votre dossier et vous permettra d'accéder à notre plateforme pendant 1 an.
-                </p>
-              </div>
-
+              {/* Terms */}
               <div className="flex items-center space-x-2">
                 <Checkbox 
                   id="terms" 
@@ -350,43 +375,15 @@ const RegisterProviderPage = ({ onPageChange }: RegisterProviderPageProps) => {
                 <Label htmlFor="terms" className="text-sm">
                   J'accepte les{' '}
                   <Button variant="link" className="p-0 h-auto text-orange">
-                    conditions générales d'utilisation
+                    conditions générales
                   </Button>
-                  {' '}et je comprends les frais d'adhésion
                 </Label>
               </div>
 
-              <Button 
-                type="submit" 
-                className="w-full h-12 bg-orange hover:bg-orange-600 text-orange-foreground font-semibold rounded-full"
-                disabled={!formData.acceptTerms || selectedServices.length === 0}
-              >
+              <Button type="submit" className="w-full h-12 bg-orange hover:bg-orange-600 text-orange-foreground font-semibold rounded-full">
                 Soumettre ma candidature
               </Button>
             </form>
-
-            <div className="mt-8 text-center space-y-4">
-              <p className="text-muted-foreground">
-                Vous avez déjà un compte ?{' '}
-                <Button 
-                  variant="link" 
-                  className="p-0 h-auto text-orange hover:text-orange-600"
-                  onClick={() => onPageChange('login')}
-                >
-                  Connectez-vous
-                </Button>
-              </p>
-              <p className="text-muted-foreground">
-                Vous êtes un client ?{' '}
-                <Button 
-                  variant="link" 
-                  className="p-0 h-auto text-primary hover:text-primary-600"
-                  onClick={() => onPageChange('register-client')}
-                >
-                  Créer un compte client
-                </Button>
-              </p>
-            </div>
           </CardContent>
         </Card>
       </motion.div>

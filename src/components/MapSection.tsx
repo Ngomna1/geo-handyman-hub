@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -23,6 +24,7 @@ L.Marker.prototype.options.icon = DefaultIcon;
 const MapSection = () => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
+  const navigate = useNavigate();
 
   const providers = [
     {
@@ -41,7 +43,7 @@ const MapSection = () => {
     },
     {
       name: 'David Electric',
-      service: 'Services d\'électricité',
+      service: "Services d'électricité",
       lat: 4.068,
       lng: 9.728,
       rating: 4.9,
@@ -79,9 +81,9 @@ const MapSection = () => {
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
 
-    // Initialize map
-    const centerCoord: [number, number] = [4.07, 9.73];
-    map.current = L.map(mapContainer.current).setView(centerCoord, 14);
+    // Centrer sur tout le Cameroun
+    const centerCoord: [number, number] = [7.3697, 12.3547];
+    map.current = L.map(mapContainer.current).setView(centerCoord, 6);
 
     // Add tile layer
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -91,7 +93,8 @@ const MapSection = () => {
     // Add markers for each provider
     providers.forEach((provider, index) => {
       const marker = L.marker([provider.lat, provider.lng]).addTo(map.current!);
-      
+
+      // Ajoute un bouton qui redirige vers la page de réservation avec le nom du prestataire
       const popupContent = `
         <div style="padding: 8px; min-width: 200px;">
           <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600; color: #2C3E50;">
@@ -105,6 +108,7 @@ const MapSection = () => {
             <span style="font-size: 14px; font-weight: 500;">${provider.rating}</span>
           </div>
           <button 
+            id="contact-btn-${index}"
             style="
               background: #F39C12; 
               color: white; 
@@ -124,8 +128,17 @@ const MapSection = () => {
           </button>
         </div>
       `;
-      
+
       marker.bindPopup(popupContent);
+
+      marker.on('popupopen', () => {
+        const btn = document.getElementById(`contact-btn-${index}`);
+        if (btn) {
+          btn.onclick = () => {
+            window.location.href = `/reservation?provider=${encodeURIComponent(provider.name)}`;
+          };
+        }
+      });
 
       // Open first popup by default
       if (index === 0) {
@@ -145,7 +158,6 @@ const MapSection = () => {
   return (
     <section className="py-20 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
         <motion.div
           className="text-center mb-16"
@@ -177,7 +189,6 @@ const MapSection = () => {
               style={{ minHeight: '500px' }}
             />
           </div>
-          
           {/* Decorative Elements */}
           <motion.div
             className="absolute -top-4 -right-4 w-8 h-8 bg-orange rounded-full opacity-80"

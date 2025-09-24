@@ -81,7 +81,7 @@ const Footer = () => {
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
                 <Phone className="w-5 h-5 text-orange" />
-                <span className="text-primary-foreground/80">+237 6 XX XX XX XX</span>
+                <span className="text-primary-foreground/80">+237 6 57 25 36 25</span>
               </motion.div>
               
               <motion.div
@@ -92,7 +92,7 @@ const Footer = () => {
                 transition={{ duration: 0.5, delay: 0.3 }}
               >
                 <MapPin className="w-5 h-5 text-orange" />
-                <span className="text-primary-foreground/80">Douala, Cameroun</span>
+                <span className="text-primary-foreground/80">YAOUNDE, Cameroun</span>
               </motion.div>
             </div>
           </motion.div>

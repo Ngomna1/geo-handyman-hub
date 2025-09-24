@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useNavigate } from "react-router-dom";
 
 interface ServiceCardProps {
   service: {
@@ -16,7 +17,23 @@ interface ServiceCardProps {
   index?: number;
 }
 
-const ServiceCard = ({ service, onReserve, showReserveButton = false, index = 0 }: ServiceCardProps) => {
+const ServiceCard = ({
+  service,
+  onReserve,
+  showReserveButton = false,
+  index = 0,
+}: ServiceCardProps) => {
+  const navigate = useNavigate();
+
+  const handleReserve = () => {
+    // Priorité à la prop onReserve si elle existe, sinon navigation directe
+    if (onReserve) {
+      onReserve(service.id);
+    } else {
+      navigate(`/reservation?service=${encodeURIComponent(service.title)}&provider=${encodeURIComponent(service.provider)}`);
+    }
+  };
+
   return (
     <motion.div
       className="group relative bg-card rounded-2xl overflow-hidden shadow-soft hover-scale"
@@ -32,10 +49,10 @@ const ServiceCard = ({ service, onReserve, showReserveButton = false, index = 0 
           alt={service.title}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
-        
+
         {/* Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        
+
         {/* Category Badge */}
         {service.category && (
           <motion.div
@@ -76,7 +93,7 @@ const ServiceCard = ({ service, onReserve, showReserveButton = false, index = 0 
         >
           {service.title}
         </motion.h3>
-        
+
         <motion.p
           className="text-muted-foreground mb-4"
           initial={{ opacity: 0 }}
@@ -87,14 +104,14 @@ const ServiceCard = ({ service, onReserve, showReserveButton = false, index = 0 
         </motion.p>
 
         {/* Reserve Button */}
-        {showReserveButton && onReserve && (
+        {showReserveButton && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 + index * 0.1 }}
           >
             <Button
-              onClick={() => onReserve(service.id)}
+              onClick={handleReserve}
               className="w-full bg-orange hover:bg-orange-600 text-orange-foreground shadow-orange transition-all duration-300 rounded-xl font-semibold"
               size="lg"
             >

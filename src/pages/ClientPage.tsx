@@ -93,6 +93,11 @@ const ClientPage = () => {
     }
   };
 
+  // TEST : Bouton simple pour vérifier le fonctionnement de React
+  const handleTestClick = () => {
+    alert("Ça marche !");
+  };
+
   return (
     <motion.div
       className="min-h-screen bg-background"
@@ -102,6 +107,13 @@ const ClientPage = () => {
       transition={{ duration: 0.5 }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Ajoute ce bouton ici pour le test */}
+        <button
+          onClick={handleTestClick}
+          style={{ padding: "10px 20px", background: "#ff9800", color: "#fff", borderRadius: "8px", marginBottom: "20px" }}
+        >
+          Test React
+        </button>
         
         {/* Page Header */}
         <motion.div

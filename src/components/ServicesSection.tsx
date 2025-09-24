@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import ServiceCard from './ServiceCard';
+import { useNavigate } from "react-router-dom";
 
 interface ServicesSectionProps {
   onReserve?: (serviceId: string) => void;
@@ -7,6 +8,7 @@ interface ServicesSectionProps {
 }
 
 const ServicesSection = ({ onReserve, showReserveButtons = false }: ServicesSectionProps) => {
+  const navigate = useNavigate();
   const services = [
     {
       id: 'electricite',
@@ -61,7 +63,6 @@ const ServicesSection = ({ onReserve, showReserveButtons = false }: ServicesSect
   return (
     <section className="py-20 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
         <motion.div
           className="text-center mb-16"
@@ -103,6 +104,7 @@ const ServicesSection = ({ onReserve, showReserveButtons = false }: ServicesSect
             className="bg-primary hover:bg-primary-700 text-primary-foreground px-8 py-4 rounded-full font-semibold text-lg shadow-medium transition-all duration-300"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            onClick={() => navigate("/services")}
           >
             Voir tous les services
           </motion.button>
